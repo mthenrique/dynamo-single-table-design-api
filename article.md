@@ -131,7 +131,7 @@ O Scan é uma das operações mais custosas no DynamoDB, pois examina todos os i
 
 **O Problema dos Scans:**
 
-- **Consumo linear:** Um scan de uma tabela de 1GB consome ~256 RCUs, independentemente de quantos itens você realmente precisa
+- **Consumo linear:** Um scan lê a tabela inteira e consome cerca de 128 RCUs a cada 1MB lido (ou 256 com leitura fortemente consistente), independentemente de quantos itens você realmente precisa
 - **Custos imprevisíveis:** À medida que a tabela cresce, o custo do scan aumenta proporcionalmente
 - **Performance degradada:** Scans são lentos e podem atingir limites de timeout em tabelas grandes
 - **Desperdício de capacidade:** Você paga para ler dados que não vai usar
@@ -139,7 +139,7 @@ O Scan é uma das operações mais custosas no DynamoDB, pois examina todos os i
 **A Solução:** Consultas Diretas
 Com Single Table Design, todas as consultas são feitas via chaves primárias ou GSIs:
 
-- Query por chave primária: Consome apenas 1 RCU para até 4KB de dados
+- Query por chave primária: Consome 0,5 RCU por 4KB lidos (leitura eventualmente consistente, o padrão) ou 1 RCU por 4KB (fortemente consistente)
 - Query por GSI: Acesso direto aos dados necessários, sem varredura desnecessária
 - Previsibilidade: Custos proporcionais aos dados realmente utilizados
 - Performance: Latência consistente de single-digit milliseconds
